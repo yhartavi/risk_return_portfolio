@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portfolio selection and diversification — interactive tools</title>
+<meta name="description" content="Four interactive tools for teaching risk and portfolio theory: standard deviation as a measure of spread, diversification with two assets, the efficient set and optimal portfolio, and the capital market and security market lines.">
+<meta name="claude:search" content="Four interactive classroom tools in one tabbed page for teaching risk and portfolio theory. Tab one compares two investments with the same average return but different standard deviations. Tab two mixes two assets and shows how correlation lowers portfolio risk. Tab three fills the feasible set of portfolios, highlights the efficient frontier and finds the optimal risky portfolio. Tab four draws the capital market line and the security market line side by side.">
+<style>
+:root{
+  --cream:#f7f5ef;        /* page plane, from the deck */
+  --surface:#fffdf8;      /* card surface */
+  --ink:#16263b;          /* primary ink / navy */
+  --ink-2:#4a5568;        /* secondary ink */
+  --ink-3:#7a8694;        /* tertiary */
+  --teal:#0f6e97;         /* series 1 */
+  --rust:#a34e12;         /* series 2 */
+  --tan:#b9b2a2;          /* recessive fill */
+  --rule:#e3ded0;         /* gridline / hairline */
+  --border:rgba(22,38,59,.12);
+  --shadow:0 1px 2px rgba(22,38,59,.04), 0 10px 30px -22px rgba(22,38,59,.30);
+  --serif:Georgia,"Iowan Old Style","Times New Roman",serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--cream);color:var(--ink);font:16px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
+.shell{max-width:1240px;margin:0 auto;padding:30px 26px 60px}
+
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--teal);margin:0 0 6px}
+h1{font-family:var(--serif);font-weight:700;font-size:33px;line-height:1.15;margin:0;letter-spacing:-.005em}
+.lede{font-size:16.5px;color:var(--ink-2);margin:10px 0 0;max-width:74ch}
+.lede b{color:var(--ink);font-weight:650}
+header.top{margin-bottom:26px}
+
+.grid{display:grid;grid-template-columns:316px minmax(0,1fr);gap:22px;align-items:start}
+@media (max-width:940px){.grid{grid-template-columns:1fr}}
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:11px;padding:18px 18px 16px;box-shadow:var(--shadow)}
+.card + .card{margin-top:15px}
+.card > h2{font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);margin:0 0 15px}
+.card.accent{border-top:3px solid var(--teal)}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
+@media (max-width:980px){.pair{grid-template-columns:1fr}}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+@media (max-width:760px){.row3{grid-template-columns:1fr;gap:4px}}
+.col h3{font-family:var(--serif);font-size:19px;font-weight:700;margin:0 0 3px}
+.card.accent-2{border-top:3px solid var(--rust)}
+
+.ctl{margin-bottom:17px}
+.ctl:last-child{margin-bottom:2px}
+.ctl label{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:14px;margin-bottom:7px}
+.ctl .k{color:var(--ink-2)}
+.ctl .v{font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink);font-size:15px}
+.ctl .hint{font-size:12.5px;color:var(--ink-3);margin:6px 0 0}
+input[type=range]{width:100%;margin:0;accent-color:var(--teal);height:22px}
+input[type=range].r2{accent-color:var(--rust)}
+input[type=range].r3{accent-color:var(--ink)}
+input[type=number],input[type=text]{font:inherit;font-size:14px;color:var(--ink);background:var(--surface);border:1px solid var(--border);border-radius:7px;padding:5px 7px;width:100%;font-variant-numeric:tabular-nums}
+input[type=number]{text-align:right}
+
+.swatch{width:12px;height:12px;border-radius:3px;flex:0 0 auto;display:inline-block;vertical-align:-1px}
+.sw-teal{background:var(--teal)} .sw-rust{background:var(--rust)} .sw-ink{background:var(--ink)} .sw-tan{background:var(--tan)}
+.namerow{display:flex;align-items:center;gap:9px;margin-bottom:13px;font-weight:650;font-size:14.5px}
+
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chips button{background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;color:var(--ink);cursor:pointer}
+.chips button:hover{border-color:var(--teal);color:var(--teal)}
+.chips button[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:#fff}
+button.ghost{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 13px;font:inherit;font-size:14px;color:var(--ink);cursor:pointer}
+button.ghost:hover{border-color:var(--teal);color:var(--teal)}
+.toggle{display:flex;align-items:center;gap:10px;font-size:14px;cursor:pointer;margin-bottom:11px}
+.toggle:last-child{margin-bottom:0}
+.toggle input{width:auto;accent-color:var(--teal);width:16px;height:16px}
+
+.viz{background:var(--surface);border:1px solid var(--border);border-radius:11px;padding:19px 21px 15px;box-shadow:var(--shadow)}
+.viz + .viz{margin-top:16px}
+.viz h2{font-family:var(--serif);font-size:19px;font-weight:700;margin:0 0 3px}
+.viz .cap{margin:0 0 14px;font-size:13.5px;color:var(--ink-2);max-width:84ch}
+svg{display:block;width:100%;height:auto;overflow:visible}
+text{font-family:var(--sans)}
+.tick{fill:var(--ink-3);font-size:12px;font-variant-numeric:tabular-nums}
+.axt{fill:var(--ink-2);font-size:12.5px}
+.dlab{font-size:13px;font-weight:700}
+.vlab{fill:var(--ink);font-size:11.5px;font-variant-numeric:tabular-nums}
+
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:13.5px;margin:0 0 12px;color:var(--ink)}
+.legend span{display:flex;align-items:center;gap:8px}
+.legend svg{flex:0 0 auto;width:22px;height:10px}
+
+.tiles{display:grid;gap:1px;background:var(--border);border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-top:16px}
+.tiles.t2{grid-template-columns:repeat(2,1fr)}
+.tiles.t3{grid-template-columns:repeat(3,1fr)}
+.tiles.t4{grid-template-columns:repeat(4,1fr)}
+@media (max-width:760px){.tiles.t3,.tiles.t4{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:460px){.tiles.t2,.tiles.t3,.tiles.t4{grid-template-columns:1fr}}
+.tile{background:var(--surface);padding:13px 15px}
+.tile .lab{font-size:12px;color:var(--ink-2);margin-bottom:5px;display:flex;align-items:center;gap:7px;line-height:1.35}
+.tile .val{font-size:23px;font-weight:700;letter-spacing:-.01em;font-family:var(--serif)}
+.tile .sub{font-size:12px;color:var(--ink-3);margin-top:3px;line-height:1.4}
+.tile.hero{background:var(--ink)}
+.tile.hero .lab{color:#b9c6d4} .tile.hero .val{color:#fff} .tile.hero .sub{color:#93a5b6}
+
+.says{margin-top:16px;padding:15px 18px;border-radius:11px;background:#fffdf8;border:1px solid var(--border);border-left:3px solid var(--rust);font-size:15.5px;color:var(--ink)}
+.says b{font-weight:700}
+
+
+details.form{margin-top:15px;border:1px solid var(--border);border-radius:10px;background:var(--surface);overflow:hidden}
+details.form summary{cursor:pointer;font-size:13.5px;color:var(--ink-2);padding:11px 16px;list-style:none}
+details.form summary::-webkit-details-marker{display:none}
+details.form summary::before{content:"▸ ";color:var(--ink-3)}
+details.form[open] summary::before{content:"▾ "}
+details.form summary:hover{color:var(--teal)}
+.fbody{padding:2px 16px 15px;font-size:15px;overflow-x:auto}
+.eq{font-family:var(--serif);font-size:16.5px;line-height:2.05;color:var(--ink);white-space:nowrap}
+.eq .n{color:var(--teal);font-weight:700;font-variant-numeric:tabular-nums}
+.eq .res{color:var(--rust);font-weight:700;font-variant-numeric:tabular-nums}
+.eq i{font-style:italic}
+.fnote{font-size:12.5px;color:var(--ink-3);margin:9px 0 0;white-space:normal}
+
+footer.btm{margin-top:34px;padding-top:16px;border-top:1px solid var(--border);font-size:13px;color:var(--ink-3);display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
+footer.btm p{margin:0;max-width:78ch}
+.nav{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 22px}
+.nav a,.nav span{font-size:12.5px;padding:5px 11px;border-radius:999px;border:1px solid var(--border);text-decoration:none;color:var(--ink-2);background:var(--surface)}
+.nav span{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:600}
+
+
+/* ---- tabbed shell (single-file build only) ---- */
+.sitebar{position:sticky;top:0;z-index:20;background:rgba(247,245,239,.94);
+  backdrop-filter:saturate(180%) blur(8px);border-bottom:1px solid var(--border);
+  margin:0 -26px 24px;padding:12px 26px 0}
+.sitetitle{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--ink-3);margin:0 0 9px}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;margin:0}
+.tabs button{appearance:none;background:none;border:0;border-bottom:2.5px solid transparent;
+  color:var(--ink-2);font:inherit;font-size:15px;font-weight:600;padding:9px 13px 10px;
+  cursor:pointer;border-radius:7px 7px 0 0;white-space:nowrap}
+.tabs button:hover{color:var(--ink);background:rgba(15,110,151,.07)}
+.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--teal)}
+.tabs button .n{display:inline-block;min-width:20px;height:20px;line-height:20px;text-align:center;
+  border-radius:50%;background:#e6e2d6;color:var(--ink-2);font-size:12px;font-weight:700;margin-right:8px}
+.tabs button[aria-selected="true"] .n{background:var(--teal);color:#fff}
+@media (max-width:620px){.tabs button{font-size:14px;padding:8px 10px}.tabs button .n{margin-right:5px}}
+.panel[hidden]{display:none}
+.panel > header.top h2.ptitle{font-family:var(--serif);font-weight:700;font-size:33px;
+  line-height:1.15;margin:0;letter-spacing:-.005em;color:var(--ink)}
+.sitefoot{margin-top:36px;padding-top:16px;border-top:1px solid var(--border);
+  font-size:13px;color:var(--ink-3)}
+
+</style>
+</head>
+<body>
+<div class="shell">
+
+<div class="sitebar">
+  <p class="sitetitle">Corporate Finance · interactive tools</p>
+  <div class="tabs" role="tablist" aria-label="Tools"><button role="tab" id="tab-1" aria-controls="panel-1" aria-selected="true"><span class="n">1</span>Standard deviation</button><button role="tab" id="tab-2" aria-controls="panel-2" aria-selected="false"><span class="n">2</span>Two assets</button><button role="tab" id="tab-3" aria-controls="panel-3" aria-selected="false"><span class="n">3</span>Efficient set</button><button role="tab" id="tab-4" aria-controls="panel-4" aria-selected="false"><span class="n">4</span>CML &amp; SML</button></div>
+</div>
+
+<section class="panel" id="panel-1" role="tabpanel" aria-labelledby="tab-1">
+<header class="top">
+  <p class="eyebrow">Risk statistics · Tool 1</p>
+  <h2 class="ptitle">High variation vs low variation</h2>
+  <p class="lede">Two investments can have the <b>same average return</b> and still be nothing alike to own. Move the standard-deviation sliders and watch how wide the range of possible outcomes becomes. You don't need to calculate anything — the tool does the arithmetic.</p>
+</header>
+
+<div class="grid">
+  <div>
+    <div class="card accent">
+      <h2>Investment A</h2>
+      <div class="namerow"><span class="swatch sw-teal"></span><input type="text" id="t1-nA" value="Government bond fund" aria-label="Name of investment A"></div>
+      <div class="ctl">
+        <label for="t1-mA"><span class="k">Average return</span><span class="v" id="t1-mAV">10.0%</span></label>
+        <input type="range" id="t1-mA" min="-5" max="25" step="0.5" value="10">
+      </div>
+      <div class="ctl">
+        <label for="t1-sA"><span class="k">Standard deviation</span><span class="v" id="t1-sAV">5.0%</span></label>
+        <input type="range" id="t1-sA" min="0.5" max="40" step="0.5" value="5">
+        <p class="hint" id="t1-hA"></p>
+      </div>
+    </div>
+
+    <div class="card accent-2">
+      <h2>Investment B</h2>
+      <div class="namerow"><span class="swatch sw-rust"></span><input type="text" id="t1-nB" value="Single technology share" aria-label="Name of investment B"></div>
+      <div class="ctl">
+        <label for="t1-mB"><span class="k">Average return</span><span class="v" id="t1-mBV">10.0%</span></label>
+        <input type="range" id="t1-mB" class="r2" min="-5" max="25" step="0.5" value="10">
+      </div>
+      <div class="ctl">
+        <label for="t1-sB"><span class="k">Standard deviation</span><span class="v" id="t1-sBV">28.0%</span></label>
+        <input type="range" id="t1-sB" class="r2" min="0.5" max="40" step="0.5" value="28">
+        <p class="hint" id="t1-hB"></p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Try these</h2>
+      <div class="chips">
+        <button type="button" data-p="10,5,10,28">Same average, different risk</button>
+        <button type="button" data-p="10,4,10,12">Low vs moderate</button>
+        <button type="button" data-p="10,12,10,30">Moderate vs high</button>
+        <button type="button" data-p="4,3,13,26">More risk, more return</button>
+        <button type="button" data-p="10,5,10,5">Identical</button>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="viz">
+      <h2>What one year might bring</h2>
+      <p class="cap">Each curve shows how likely each return is. The taller and narrower the curve, the more confident you can be about next year. The bars underneath mark the ranges to expect: the thick bar covers about two years in three, the thin line about nineteen in twenty.</p>
+      <div id="t1-chart1"></div>
+    </div>
+
+    <div class="says" id="t1-says"></div>
+
+    <div class="tiles t4" id="t1-tilesA"></div>
+    <div class="tiles t4" id="t1-tilesB" style="margin-top:10px"></div>
+
+    <div class="viz" style="margin-top:16px">
+      <h2>How much variation is that?</h2>
+      <p class="cap">Where each investment sits on a low-to-high scale. The number itself is the standard deviation; the labels are just plain-language markers for it.</p>
+      <div id="t1-chart2"></div>
+    </div>
+  </div>
+</div>
+
+<footer class="btm">
+  <p>Returns are modelled as a normal distribution, which keeps the picture clean but understates how often real markets deliver extreme results. Figures are illustrative, not forecasts.</p>
+</footer>
+</section>
+
+<section class="panel" id="panel-2" role="tabpanel" aria-labelledby="tab-2" hidden>
+<header class="top">
+  <p class="eyebrow">Portfolios · Tool 2</p>
+  <h2 class="ptitle">Diversification with two assets</h2>
+  <p class="lede">A portfolio's expected return is just a weighted average of its parts. Its <b>risk is not</b> — it also depends on how the two assets move relative to each other. Change the mix and the correlation, and watch the portfolio's standard deviation fall below the average of its ingredients.</p>
+</header>
+
+<div class="grid">
+  <div>
+    <div class="card accent">
+      <h2>Asset A</h2>
+      <div class="namerow"><span class="swatch sw-teal"></span><input type="text" id="t2-nA" value="Supertech" aria-label="Name of asset A"></div>
+      <div class="ctl">
+        <label for="t2-mA"><span class="k">Expected return</span><span class="v" id="t2-mAV">17.5%</span></label>
+        <input type="range" id="t2-mA" min="0" max="30" step="0.1" value="17.5">
+      </div>
+      <div class="ctl">
+        <label for="t2-sA"><span class="k">Standard deviation</span><span class="v" id="t2-sAV">25.86%</span></label>
+        <input type="range" id="t2-sA" min="1" max="45" step="0.01" value="25.86">
+      </div>
+    </div>
+
+    <div class="card accent-2">
+      <h2>Asset B</h2>
+      <div class="namerow"><span class="swatch sw-rust"></span><input type="text" id="t2-nB" value="Slowburn" aria-label="Name of asset B"></div>
+      <div class="ctl">
+        <label for="t2-mB"><span class="k">Expected return</span><span class="v" id="t2-mBV">5.5%</span></label>
+        <input type="range" id="t2-mB" class="r2" min="0" max="30" step="0.1" value="5.5">
+      </div>
+      <div class="ctl">
+        <label for="t2-sB"><span class="k">Standard deviation</span><span class="v" id="t2-sBV">11.49%</span></label>
+        <input type="range" id="t2-sB" class="r2" min="1" max="45" step="0.01" value="11.49">
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>The mix</h2>
+      <div class="ctl">
+        <label for="t2-w"><span class="k">Share held in <span id="t2-wName">Supertech</span></span><span class="v" id="t2-wV">60%</span></label>
+        <input type="range" id="t2-w" class="r3" min="0" max="100" step="1" value="60">
+        <p class="hint" id="t2-wHint"></p>
+      </div>
+      <div class="ctl">
+        <label for="t2-rho"><span class="k">Correlation between them</span><span class="v" id="t2-rhoV">−0.164</span></label>
+        <input type="range" id="t2-rho" class="r3" min="-1" max="1" step="0.001" value="-0.164">
+        <p class="hint" id="t2-rhoHint"></p>
+      </div>
+      <div class="chips" style="margin-top:4px">
+        <button type="button" data-rho="1">Move together (+1)</button>
+        <button type="button" data-rho="0">Unrelated (0)</button>
+        <button type="button" data-rho="-1">Perfect opposites (−1)</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Reset</h2>
+      <div class="chips">
+        <button type="button" id="t2-lecture">Lecture example</button>
+        <button type="button" data-set="8,6,14,22,0.3,50">Bonds &amp; shares</button>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="tiles t2">
+      <div class="tile hero"><div class="lab">Portfolio expected return</div><div class="val" id="t2-hR">—</div><div class="sub" id="t2-hRs"></div></div>
+      <div class="tile hero"><div class="lab">Portfolio standard deviation</div><div class="val" id="t2-hS">—</div><div class="sub" id="t2-hSs"></div></div>
+    </div>
+
+    <div class="says" id="t2-says" style="margin-top:12px"></div>
+
+    <div class="viz" style="margin-top:16px">
+      <h2>Risk against return for every possible mix</h2>
+      <p class="cap">Each point on the dark curve is one way of splitting your money between the two assets. The pale curves show what the same two assets would give at other correlations — the lower the correlation, the further the curve bends to the left, which means less risk for the same return.</p>
+      <div class="legend">
+        <span><svg viewBox="0 0 22 10" aria-hidden="true"><line x1="1" y1="5" x2="21" y2="5" stroke="var(--ink)" stroke-width="2.5"/></svg>every mix at your correlation</span>
+        <span><svg viewBox="0 0 22 10" aria-hidden="true"><line x1="1" y1="5" x2="21" y2="5" stroke="var(--tan)" stroke-width="2" stroke-dasharray="4 3"/></svg>the same mixes at ρ = +1, 0 and −1</span>
+      </div>
+      <div id="t2-chart"></div>
+    </div>
+
+    <div class="tiles t3" id="t2-tiles"></div>
+
+    <details class="form">
+      <summary>See the formulas filled in with these numbers</summary>
+      <div class="fbody" id="t2-formula"></div>
+    </details>
+  </div>
+</div>
+
+<footer class="btm">
+  <p>Expected returns and standard deviations are inputs, not forecasts. Correlation is assumed constant, which real markets do not guarantee — correlations often rise in a crisis, exactly when diversification is needed most.</p>
+</footer>
+</section>
+
+<section class="panel" id="panel-3" role="tabpanel" aria-labelledby="tab-3" hidden>
+<header class="top">
+  <p class="eyebrow">Many securities · Tool 3</p>
+  <h2 class="ptitle">Feasible set, efficient set, optimal portfolio</h2>
+  <p class="lede">With more than two securities the possible portfolios fill a whole <b>region</b>, not a single curve. Only the top-left edge of that region is worth holding. Add a risk-free asset and one portfolio on that edge becomes the best one for everybody.</p>
+</header>
+
+<div class="grid">
+  <div>
+    <div class="card accent">
+      <h2>The three securities</h2>
+      <table id="t3-secs" style="width:100%;border-collapse:collapse;font-size:13.5px"></table>
+      <p class="hint" style="margin-top:10px">Edit any number to see the region change shape.</p>
+    </div>
+
+    <div class="card">
+      <h2>How they move together</h2>
+      <div class="ctl">
+        <label for="t3-rho"><span class="k">Average correlation</span><span class="v" id="t3-rhoV">+0.30</span></label>
+        <input type="range" id="t3-rho" class="r3" min="-0.45" max="0.95" step="0.05" value="0.3">
+        <p class="hint" id="t3-rhoHint"></p>
+      </div>
+    </div>
+
+    <div class="card accent-2">
+      <h2>The risk-free asset</h2>
+      <label class="toggle"><input type="checkbox" id="t3-useRf"> Add riskless borrowing and lending</label>
+      <div class="ctl" id="t3-rfBox" style="opacity:.45">
+        <label for="t3-rf"><span class="k">Risk-free rate</span><span class="v" id="t3-rfV">4.0%</span></label>
+        <input type="range" id="t3-rf" class="r2" min="0" max="9" step="0.1" value="4" disabled>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>What to show</h2>
+      <label class="toggle"><input type="checkbox" id="t3-showAll" checked> Every possible portfolio</label>
+      <label class="toggle"><input type="checkbox" id="t3-showRW" checked> The “R beats W” comparison</label>
+      <label class="toggle"><input type="checkbox" id="t3-showEff" checked> The efficient set</label>
+    </div>
+  </div>
+
+  <div>
+    <div class="viz">
+      <h2>Every portfolio you could build from these three</h2>
+      <p class="cap">The shaded region holds every portfolio you could build from the three securities — each dot is one particular split of your money. The dark red edge running from the minimum-variance portfolio <b>MV</b> up to <b>X</b> is the efficient set — for every point below it, there is a point directly above with the same risk and a higher return.</p>
+      <div id="t3-chart"></div>
+    </div>
+
+    <div class="tiles t4" id="t3-tiles"></div>
+    <div class="says" id="t3-says" style="margin-top:12px"></div>
+  </div>
+</div>
+
+<footer class="btm">
+  <p>Short selling is not allowed here, so every security's weight is between 0% and 100%. All pairs share one average correlation to keep a single slider meaningful; a real covariance matrix would set each pair separately. Figures are illustrative.</p>
+</footer>
+</section>
+
+<section class="panel" id="panel-4" role="tabpanel" aria-labelledby="tab-4" hidden>
+<header class="top">
+  <p class="eyebrow">Capital asset pricing model · Tool 4</p>
+  <h2 class="ptitle">The capital market line and the security market line</h2>
+  <p class="lede">Two straight lines that look alike and mean different things. The <b>CML</b> says what an efficient <em>portfolio</em> should earn for its total risk. The <b>SML</b> says what any <em>single security</em> should earn for the part of its risk that cannot be diversified away. Both start from the same risk-free rate — change it below and watch both move.</p>
+</header>
+
+<div class="card accent" style="margin-bottom:20px">
+  <h2>The market — shared by both lines</h2>
+  <div class="row3">
+    <div class="ctl">
+      <label for="t4-rf"><span class="k">Risk-free rate</span><span class="v" id="t4-rfV">10.0%</span></label>
+      <input type="range" id="t4-rf" min="0" max="15" step="0.5" value="10">
+    </div>
+    <div class="ctl">
+      <label for="t4-rm"><span class="k">Expected return on the market</span><span class="v" id="t4-rmV">22.5%</span></label>
+      <input type="range" id="t4-rm" min="2" max="35" step="0.5" value="22.5">
+      <p class="hint" id="t4-prem"></p>
+    </div>
+    <div class="ctl">
+      <label for="t4-sm"><span class="k">Risk of the market portfolio</span><span class="v" id="t4-smV">20.0%</span></label>
+      <input type="range" id="t4-sm" min="5" max="40" step="0.5" value="20">
+    </div>
+  </div>
+</div>
+
+<div class="pair">
+  <!-- ============ CML ============ -->
+  <div class="col">
+    <div class="viz">
+      <h2>Capital market line</h2>
+      <p class="cap">Mix the risk-free asset with the market portfolio <b>M</b> and you land somewhere on this line. Left of M you are lending part of your money; right of M you are borrowing to put more than all of it into the market.</p>
+      <div id="t4-cml"></div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <h2>Your position</h2>
+      <div class="ctl">
+        <label for="t4-w"><span class="k">Share held in the market portfolio</span><span class="v" id="t4-wV">100%</span></label>
+        <input type="range" id="t4-w" class="r2" min="0" max="175" step="5" value="100">
+        <p class="hint" id="t4-wHint"></p>
+      </div>
+      <div class="chips">
+        <button type="button" data-w="30">70% lent</button>
+        <button type="button" data-w="65">35% lent</button>
+        <button type="button" data-w="100">All in</button>
+        <button type="button" data-w="140">40% borrowed</button>
+      </div>
+    </div>
+    <div class="tiles t2" id="t4-cmlTiles"></div>
+    <div class="says" id="t4-cmlSays" style="margin-top:12px"></div>
+  </div>
+
+  <!-- ============ SML ============ -->
+  <div class="col">
+    <div class="viz">
+      <h2>Security market line</h2>
+      <p class="cap">Now the horizontal axis is beta — how strongly a security moves with the market — rather than total risk. In equilibrium every security sits on this line. One plotting below it offers too little for its beta; one above it offers too much.</p>
+      <div id="t4-sml"></div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <h2>A security</h2>
+      <div class="ctl">
+        <label for="t4-beta"><span class="k">Its beta</span><span class="v" id="t4-betaV">1.00</span></label>
+        <input type="range" id="t4-beta" min="0" max="3" step="0.05" value="1">
+        <p class="hint" id="t4-betaHint"></p>
+      </div>
+      <div class="ctl">
+        <label for="t4-off"><span class="k">Return it actually offers</span><span class="v" id="t4-offV">22.5%</span></label>
+        <input type="range" id="t4-off" min="0" max="50" step="0.5" value="22.5">
+      </div>
+      <div class="chips">
+        <button type="button" id="t4-fair">Put it on the line</button>
+        <button type="button" id="t4-under">Make it underpriced</button>
+        <button type="button" id="t4-over">Make it overpriced</button>
+      </div>
+    </div>
+    <div class="tiles t2" id="t4-smlTiles"></div>
+    <div class="says" id="t4-smlSays" style="margin-top:12px"></div>
+  </div>
+</div>
+
+<div class="viz" style="margin-top:22px">
+  <h2>Which line, and when</h2>
+  <p class="cap">Both lines start at the risk-free rate and slope upward, but they measure risk on different axes and they apply to different things.</p>
+  <div class="tiles t2" style="margin-top:4px">
+    <div class="tile"><div class="lab"><span class="swatch sw-teal"></span>Capital market line</div><div class="val" style="font-size:17px">Total risk, σ</div><div class="sub">Applies <b>only to efficient portfolios</b> — combinations of the risk-free asset and M. An individual share does not belong on it, because part of its risk can be diversified away and so earns no reward.</div></div>
+    <div class="tile"><div class="lab"><span class="swatch sw-rust"></span>Security market line</div><div class="val" style="font-size:17px">Systematic risk, β</div><div class="sub">Applies to <b>every security and every portfolio</b>. Only the risk you cannot diversify away is rewarded, and beta is how that risk is measured. The market portfolio has a beta of 1 by construction.</div></div>
+  </div>
+</div>
+<footer class="btm">
+  <p>Both lines assume investors can lend and borrow freely at the same risk-free rate, and that the market portfolio is efficient. Figures are illustrative, not forecasts or investment advice.</p>
+</footer>
+</section>
+
+<p class="sitefoot">Corporate Finance · Portfolio Selection and Diversification · Capital Asset Pricing Model</p>
+</div>
+
+<script>
+/* ---- shared helpers for the Corporate Finance teaching tools ---- */
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function f0(x){ return Math.round(x).toString(); }
+function f1(x){ return (Math.round(x*10)/10).toFixed(1); }
+function f2(x){ return (Math.round(x*100)/100).toFixed(2); }
+function f4(x){ return (Math.round(x*10000)/10000).toFixed(4); }
+function pc1(x){ return f1(x)+"%"; }
+function sgn(x){ return (x>=0?"+":"−")+Math.abs(x).toFixed(2); }
+
+/* normal distribution */
+function erf(x){
+  var s = x<0?-1:1; x = Math.abs(x);
+  var a1=.254829592,a2=-.284496736,a3=1.421413741,a4=-1.453152027,a5=1.061405429,p=.3275911;
+  var t=1/(1+p*x);
+  return s*(1-((((a5*t+a4)*t+a3)*t+a2)*t+a1)*t*Math.exp(-x*x));
+}
+function normCdf(x,mu,sd){ if(sd<=0) return x<mu?0:1; return .5*(1+erf((x-mu)/(sd*Math.SQRT2))); }
+function normPdf(x,mu,sd){ if(sd<=0) return 0; var z=(x-mu)/sd; return Math.exp(-.5*z*z)/(sd*Math.sqrt(2*Math.PI)); }
+
+/* axis ticks */
+function niceStep(span,target){
+  var raw=span/Math.max(1,target), m=Math.pow(10,Math.floor(Math.log10(raw))), n=raw/m;
+  return (n<1.5?1:n<3?2:n<7?5:10)*m;
+}
+function ticks(lo,hi,target){
+  if(!(hi>lo)) return [lo];
+  var st=niceStep(hi-lo,target||6), out=[], t=Math.ceil(lo/st)*st, guard=0;
+  for(; t<=hi+1e-9 && guard<200; t+=st, guard++) out.push(Math.abs(t)<1e-9?0:t);
+  return out;
+}
+/* decimals follow the tick spacing, so narrow ranges never print "0%, 0%, 1%" */
+function tickFmt(arr,suffix,signed){
+  var d=0,i;
+  for(i=1;i<arr.length;i++){ var g=Math.abs(arr[i]-arr[i-1]); if(g<.095){d=2;break;} if(g<.95)d=1; }
+  return function(v){ return (signed&&v>0?"+":"")+v.toFixed(d)+(suffix||""); };
+}
+
+/* wire a range input to a readout + redraw */
+function slider(id, fmt, cb){
+  var el=$(id), out=$(id+"V");
+  function upd(){ if(out) out.textContent=fmt(+el.value); cb(); }
+  el.addEventListener("input",upd);
+  return upd;
+}
+
+/* stat tiles */
+function tile(lab,val,sub,cls){
+  return '<div class="tile'+(cls?" "+cls:"")+'"><div class="lab">'+lab+'</div>'+
+         '<div class="val">'+val+'</div>'+(sub?'<div class="sub">'+sub+'</div>':'')+'</div>';
+}
+
+/* SVG building blocks */
+function gridX(xs,X,y0,y1){
+  return xs.map(function(t){ return '<line x1="'+X(t)+'" y1="'+y0+'" x2="'+X(t)+'" y2="'+y1+'" stroke="var(--rule)" stroke-width="1"/>'; }).join("");
+}
+function gridY(ys,Y,x0,x1){
+  return ys.map(function(t){ return '<line x1="'+x0+'" y1="'+Y(t)+'" x2="'+x1+'" y2="'+Y(t)+'" stroke="var(--rule)" stroke-width="1"/>'; }).join("");
+}
+function labX(xs,X,y,fmt){
+  return xs.map(function(t){ return '<text class="tick" x="'+X(t)+'" y="'+y+'" text-anchor="middle">'+fmt(t)+'</text>'; }).join("");
+}
+function labY(ys,Y,x,fmt){
+  return ys.map(function(t){ return '<text class="tick" x="'+x+'" y="'+(Y(t)+4)+'" text-anchor="end">'+fmt(t)+'</text>'; }).join("");
+}
+function dot(x,y,col,r){
+  r=r||5.5;
+  return '<circle cx="'+x+'" cy="'+y+'" r="'+(r+1.6)+'" fill="var(--surface)"/><circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+col+'"/>';
+}
+/* text with a surface-coloured halo, so it stays readable over lines */
+function halo(x,y,txt,cls,col,anchor){
+  return '<text class="'+(cls||"vlab")+'" x="'+x+'" y="'+y+'"'+(anchor?' text-anchor="'+anchor+'"':'')+
+         (col?' fill="'+col+'"':'')+' style="paint-order:stroke;stroke:var(--surface);stroke-width:3.5px;stroke-linejoin:round">'+txt+'</text>';
+}
+/* push apart labels that would land on top of each other */
+function declutter(marks,minGap,xTol){
+  minGap=minGap||17; xTol=xTol||150;
+  marks.sort(function(a,b){ return a.y-b.y; });
+  for(var i=1;i<marks.length;i++){
+    if(Math.abs(marks[i].x-marks[i-1].x)<xTol && marks[i].y-marks[i-1].y<minGap)
+      marks[i].y = marks[i-1].y+minGap;
+  }
+  return marks;
+}
+
+</script>
+<script>
+(function(){
+  "use strict";
+  var ROOT=document.getElementById("panel-1");
+  function $(id){ return document.getElementById("t1-"+id); }
+
+  function band(sd){ return sd<8?"Low variation":sd<20?"Moderate variation":"High variation"; }
+
+  function state(){
+    return {
+      A:{n:$("nA").value||"Investment A", mu:+$("mA").value, sd:+$("sA").value, c:"var(--teal)", sw:"sw-teal"},
+      B:{n:$("nB").value||"Investment B", mu:+$("mB").value, sd:+$("sB").value, c:"var(--rust)", sw:"sw-rust"}
+    };
+  }
+
+  function draw(){
+    var st=state(), A=st.A, B=st.B;
+    $("mAV").textContent=pc1(A.mu); $("sAV").textContent=pc1(A.sd);
+    $("mBV").textContent=pc1(B.mu); $("sBV").textContent=pc1(B.sd);
+    $("hA").textContent=band(A.sd); $("hB").textContent=band(B.sd);
+
+    /* ---------- curves + range bars ---------- */
+    var W=800,L=18,R=18,T=18, curveB=250, xLab=curveB+21, stripT=curveB+50, row0=curveB+76, H=row0+34+20;
+    var lo=Math.min(A.mu-3.2*A.sd, B.mu-3.2*B.sd, -8), hi=Math.max(A.mu+3.2*A.sd, B.mu+3.2*B.sd, 20);
+    var pad=(hi-lo)*.04; lo-=pad; hi+=pad;
+    var X=function(v){ return L+(v-lo)/(hi-lo)*(W-L-R); };
+    var ym=Math.max(normPdf(A.mu,A.mu,A.sd), normPdf(B.mu,B.mu,B.sd))*1.16;
+    var Y=function(p){ return curveB - p/ym*(curveB-T); };
+    var s=[];
+
+    if(lo<0) s.push('<rect x="'+X(lo)+'" y="'+T+'" width="'+(X(Math.min(0,hi))-X(lo))+'" height="'+(curveB-T)+'" fill="var(--tan)" opacity=".16"/>');
+    var tk=ticks(lo,hi,7), fx=tickFmt(tk,"%",true);
+    s.push(gridX(tk,X,T,curveB));
+    s.push(labX(tk,X,xLab,fx));
+    s.push('<line x1="'+L+'" y1="'+curveB+'" x2="'+(W-R)+'" y2="'+curveB+'" stroke="var(--tan)" stroke-width="1"/>');
+    if(lo<0&&hi>0){
+      s.push('<line x1="'+X(0)+'" y1="'+T+'" x2="'+X(0)+'" y2="'+(row0+34)+'" stroke="var(--ink-3)" stroke-width="1" stroke-dasharray="3 3"/>');
+      s.push('<text class="axt" x="'+(L+4)+'" y="'+(T+12)+'">← years you lose money</text>');
+      s.push('<text class="axt" x="'+(W-R-4)+'" y="'+(T+12)+'" text-anchor="end">years you make money →</text>');
+    }
+    [A,B].forEach(function(d){
+      var N=220,p=[];
+      for(var i=0;i<=N;i++){ var v=lo+(hi-lo)*i/N; p.push(X(v).toFixed(1)+","+Y(normPdf(v,d.mu,d.sd)).toFixed(1)); }
+      s.push('<path d="M'+X(lo).toFixed(1)+','+curveB+' L'+p.join(" L")+' L'+X(hi).toFixed(1)+','+curveB+' Z" fill="'+d.c+'" opacity=".13"/>');
+      s.push('<path d="M'+p.join(" L")+'" fill="none" stroke="'+d.c+'" stroke-width="2.2" stroke-linejoin="round"/>');
+    });
+    var pk=declutter([
+      {x:X(A.mu), y:Y(normPdf(A.mu,A.mu,A.sd))-11, t:A.n, c:A.c},
+      {x:X(B.mu), y:Y(normPdf(B.mu,B.mu,B.sd))-11, t:B.n, c:B.c}
+    ],19,210);
+    pk.forEach(function(m){
+      var a = m.x>W-170?"end" : m.x<150?"start" : "middle";
+      s.push(halo(m.x, Math.max(T+13,m.y), esc(m.t), "dlab", m.c, a));
+    });
+
+    s.push('<text class="axt" x="'+L+'" y="'+stripT+'">The range to expect in a single year — thick bar ≈ 2 years in 3, thin line ≈ 19 in 20</text>');
+    [A,B].forEach(function(d,i){
+      var cy=row0+i*34, x1=X(d.mu-2*d.sd), x2=X(d.mu+2*d.sd), i1=X(d.mu-d.sd), i2=X(d.mu+d.sd);
+      s.push('<line x1="'+x1+'" y1="'+cy+'" x2="'+x2+'" y2="'+cy+'" stroke="'+d.c+'" stroke-width="2" opacity=".5"/>');
+      s.push('<line x1="'+x1+'" y1="'+(cy-5)+'" x2="'+x1+'" y2="'+(cy+5)+'" stroke="'+d.c+'" stroke-width="2" opacity=".5"/>');
+      s.push('<line x1="'+x2+'" y1="'+(cy-5)+'" x2="'+x2+'" y2="'+(cy+5)+'" stroke="'+d.c+'" stroke-width="2" opacity=".5"/>');
+      s.push('<rect x="'+i1+'" y="'+(cy-6)+'" width="'+Math.max(2,i2-i1)+'" height="12" rx="4" fill="'+d.c+'"/>');
+      s.push('<circle cx="'+X(d.mu)+'" cy="'+cy+'" r="3" fill="var(--surface)"/>');
+      var lx=x2+10, a="start";
+      if(lx>W-130){ lx=x1-10; a="end"; }
+      s.push(halo(lx, cy+4, pc1(d.mu-2*d.sd)+" to "+pc1(d.mu+2*d.sd), "vlab", d.c, a));
+    });
+    $("chart1").innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Probability curves and expected ranges for the two investments">'+s.join("")+'</svg>';
+
+    /* ---------- variation scale ---------- */
+    var W2=800,H2=118,L2=18,R2=18,TOP=34;
+    var SX=function(v){ return L2+v/40*(W2-L2-R2); };
+    var g=[];
+    [[0,8,"Low variation"],[8,20,"Moderate variation"],[20,40,"High variation"]].forEach(function(z,i){
+      g.push('<rect x="'+SX(z[0])+'" y="'+TOP+'" width="'+(SX(z[1])-SX(z[0]))+'" height="18" fill="var(--tan)" opacity="'+(.14+i*.21)+'"/>');
+      g.push('<text class="axt" x="'+((SX(z[0])+SX(z[1]))/2)+'" y="'+(TOP+34)+'" text-anchor="middle">'+z[2]+'</text>');
+    });
+    [0,10,20,30,40].forEach(function(t){
+      g.push('<line x1="'+SX(t)+'" y1="'+TOP+'" x2="'+SX(t)+'" y2="'+(TOP+18)+'" stroke="var(--surface)" stroke-width="1"/>');
+      g.push('<text class="tick" x="'+SX(t)+'" y="'+(TOP+62)+'" text-anchor="middle">'+t+'%</text>');
+    });
+    var mk=declutter([
+      {x:SX(Math.min(40,A.sd)), y:TOP-11, t:esc(A.n)+" · "+pc1(A.sd), c:A.c},
+      {x:SX(Math.min(40,B.sd)), y:TOP-11, t:esc(B.n)+" · "+pc1(B.sd), c:B.c}
+    ],18,260);
+    mk.forEach(function(m,i){
+      var d=i===0?A:B, sx=SX(Math.min(40,d.sd));
+      g.push('<line x1="'+sx+'" y1="'+(TOP-4)+'" x2="'+sx+'" y2="'+(TOP+20)+'" stroke="'+m.c+'" stroke-width="2.5"/>');
+      var a = sx>W2-190?"end" : sx<180?"start":"middle";
+      g.push(halo(sx, m.y, m.t, "dlab", m.c, a));
+    });
+    $("chart2").innerHTML='<svg viewBox="0 0 '+W2+' '+H2+'" role="img" aria-label="Where each investment sits on a low to high variation scale">'+g.join("")+'</svg>';
+
+    /* ---------- tiles + sentence ---------- */
+    function tiles(d,sw){
+      var loss=normCdf(0,d.mu,d.sd)*100;
+      return tile('<span class="swatch '+sw+'"></span>'+esc(d.n)+' — a typical year',
+                  pc1(d.mu-d.sd)+" to "+pc1(d.mu+d.sd), "about 2 years in 3 land here")+
+             tile("Chance of a losing year", pc1(loss),
+                  loss>=2&&loss<=60 ? "roughly 1 year in "+Math.round(100/loss) : loss>60?"more often than not":"rare")+
+             tile("A bad year", pc1(d.mu-1.645*d.sd), "worst 1 year in 20")+
+             tile("A good year", pc1(d.mu+1.645*d.sd), "best 1 year in 20");
+    }
+    $("tilesA").innerHTML=tiles(A,"sw-teal");
+    $("tilesB").innerHTML=tiles(B,"sw-rust");
+
+    var wider = A.sd>B.sd?A:B, narrow = A.sd>B.sd?B:A;
+    var same = Math.abs(A.mu-B.mu)<.25, eq = Math.abs(A.sd-B.sd)<.25;
+    $("says").innerHTML = eq
+      ? '<b>'+esc(A.n)+'</b> and <b>'+esc(B.n)+'</b> have the same standard deviation, so they carry the same risk by this measure.'
+      : (same ? 'Both earn <b>'+pc1(A.mu)+'</b> on average. But <b>'+esc(wider.n)+'</b> has a standard deviation '+f1(wider.sd/Math.max(.5,narrow.sd))+'× larger, so its range of outcomes is that much wider — same reward, more uncertainty.'
+              : '<b>'+esc(wider.n)+'</b> carries the higher standard deviation ('+pc1(wider.sd)+' against '+pc1(narrow.sd)+'), so its outcomes are more spread out. It averages '+pc1(wider.mu)+' against '+pc1(narrow.mu)+'.');
+  }
+
+  ["nA","mA","sA","nB","mB","sB"].forEach(function(id){ $(id).addEventListener("input",draw); });
+  ROOT.querySelectorAll("[data-p]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var v=b.getAttribute("data-p").split(",");
+      $("mA").value=v[0]; $("sA").value=v[1]; $("mB").value=v[2]; $("sB").value=v[3]; draw();
+    });
+  });
+  draw();
+})();
+</script>
+<script>
+(function(){
+  "use strict";
+  var ROOT=document.getElementById("panel-2");
+  function $(id){ return document.getElementById("t2-"+id); }
+
+  function sdP(w,sA,sB,r){ return Math.sqrt(Math.max(0, w*w*sA*sA + (1-w)*(1-w)*sB*sB + 2*w*(1-w)*r*sA*sB)); }
+
+  function draw(){
+    var mA=+$("mA").value, sA=+$("sA").value, mB=+$("mB").value, sB=+$("sB").value;
+    var w=+$("w").value/100, r=+$("rho").value;
+    var nA=$("nA").value||"Asset A", nB=$("nB").value||"Asset B";
+
+    $("mAV").textContent=pc1(mA); $("sAV").textContent=f2(sA)+"%";
+    $("mBV").textContent=pc1(mB); $("sBV").textContent=f2(sB)+"%";
+    $("wV").textContent=Math.round(w*100)+"%";
+    $("rhoV").textContent=(r<0?"−":"")+Math.abs(r).toFixed(3);
+    $("wName").textContent=nA;
+    $("wHint").textContent="and "+Math.round((1-w)*100)+"% in "+nB;
+    var cov=r*(sA/100)*(sB/100);
+    $("rhoHint").innerHTML="Covariance σ<sub>AB</sub> = "+f4(cov)+
+      (r>.85?" — they rise and fall together":r>.3?" — partly linked":r>-.3?" — loosely linked, roughly where shares and bonds sit":" — they offset each other");
+
+    var muP=w*mA+(1-w)*mB, sdCur=sdP(w,sA,sB,r), blend=w*sA+(1-w)*sB;
+    var den=sA*sA+sB*sB-2*r*sA*sB;
+    var wMV=Math.min(1,Math.max(0, den<1e-9 ? .5 : (sB*sB-r*sA*sB)/den ));
+    var mvSd=sdP(wMV,sA,sB,r), mvMu=wMV*mA+(1-wMV)*mB;
+
+    $("hR").textContent=pc1(muP);
+    $("hRs").textContent=Math.round(w*100)+"% "+nA+" · "+Math.round((1-w)*100)+"% "+nB;
+    $("hS").textContent=pc1(sdCur);
+    $("hSs").textContent = blend-sdCur>.05 ? pc1(blend-sdCur)+" below the average of the two" : "no diversification benefit at this correlation";
+
+    /* ---------- chart ---------- */
+    var W=780,H=430,L=64,R=142,T=30,B0=54;
+    var curves={};
+    [-1,0,1,r].forEach(function(rr){
+      var a=[]; for(var i=0;i<=120;i++){ var t=i/120; a.push({w:t, sd:sdP(t,sA,sB,rr), mu:t*mA+(1-t)*mB}); }
+      curves[rr]=a;
+    });
+    var sdMax=0;
+    [-1,0,1,r].forEach(function(rr){ curves[rr].forEach(function(p){ if(p.sd>sdMax) sdMax=p.sd; }); });
+    sdMax=Math.max(sdMax,blend)*1.1;
+    var muLo=Math.min(mA,mB), muHi=Math.max(mA,mB), mp=Math.max(1.2,(muHi-muLo)*.32);
+    muLo-=mp; muHi+=mp;
+    var X=function(v){ return L+v/sdMax*(W-L-R); };
+    var Y=function(v){ return T+(muHi-v)/(muHi-muLo)*(H-T-B0); };
+
+    var g=[], tkX=ticks(0,sdMax,6), tkY=ticks(muLo,muHi,5);
+    g.push(gridX(tkX,X,T,H-B0)); g.push(gridY(tkY,Y,L,W-R));
+    g.push(labX(tkX,X,H-B0+20,tickFmt(tkX,"%")));
+    g.push(labY(tkY,Y,L-9,tickFmt(tkY,"%")));
+    g.push('<text class="axt" x="'+((L+W-R)/2)+'" y="'+(H-B0+41)+'" text-anchor="middle">Risk — standard deviation of the portfolio →</text>');
+    g.push('<text class="axt" x="'+L+'" y="'+(T-11)+'">Expected return ↑</text>');
+
+    function path(a){ return "M"+a.map(function(p){ return X(p.sd).toFixed(1)+","+Y(p.mu).toFixed(1); }).join(" L"); }
+    [1,0,-1].forEach(function(rr){
+      if(Math.abs(rr-r)<.02) return;
+      g.push('<path d="'+path(curves[rr])+'" fill="none" stroke="var(--tan)" stroke-width="1.8" stroke-dasharray="4 3" stroke-linejoin="round"/>');
+    });
+    g.push('<path d="'+path(curves[r])+'" fill="none" stroke="var(--ink)" stroke-width="2.6" stroke-linejoin="round"/>');
+
+    /* ghost labels at the ends where they are least crowded */
+    var vtx=curves[-1].reduce(function(p,q){ return q.sd<p.sd?q:p; }, curves[-1][0]);
+    g.push(halo(X(vtx.sd)+9, Y(vtx.mu)+4, "ρ = −1", "vlab", "var(--ink-3)", "start"));
+    var mid=curves[1][60];
+    g.push(halo(X(mid.sd), Y(mid.mu)+17, "ρ = +1", "vlab", "var(--ink-3)", "middle"));
+
+    /* minimum-risk marker */
+    g.push('<line x1="'+X(mvSd)+'" y1="'+(H-B0)+'" x2="'+X(mvSd)+'" y2="'+(T+17)+'" stroke="var(--ink-3)" stroke-width="1" stroke-dasharray="3 3"/>');
+    g.push(halo(Math.max(L+52,Math.min(W-R-52,X(mvSd))), T+11, "lowest possible risk "+pc1(mvSd), "vlab", "var(--ink-2)", "middle"));
+
+    g.push(dot(X(sA),Y(mA),"var(--teal)"));
+    g.push(dot(X(sB),Y(mB),"var(--rust)"));
+    g.push('<circle cx="'+X(sdCur)+'" cy="'+Y(muP)+'" r="10" fill="var(--ink)" opacity=".16"/>');
+    g.push(dot(X(sdCur),Y(muP),"var(--ink)",6.5));
+
+    declutter([
+      {x:X(sA), y:Y(mA)+4, t:"100% "+nA, c:"var(--teal)"},
+      {x:X(sB), y:Y(mB)+4, t:"100% "+nB, c:"var(--rust)"},
+      {x:X(sdCur), y:Y(muP)-13, t:"your mix", c:"var(--ink)"}
+    ],17,165).forEach(function(m){
+      var right = m.x < W-R-120;
+      g.push(halo(m.x+(right?12:-12), m.y, esc(m.t), "dlab", m.c, right?"start":"end"));
+    });
+
+    $("chart").innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Risk against expected return for every mix of the two assets">'+g.join("")+'</svg>';
+
+    /* ---------- tiles ---------- */
+    $("tiles").innerHTML =
+      tile("If the two moved in lockstep", pc1(blend), "the plain weighted average of the two standard deviations")+
+      tile("Risk removed by diversification", pc1(Math.max(0,blend-sdCur)), "at no cost in expected return")+
+      tile("Lowest-risk mix", Math.round(wMV*100)+"% "+esc(nA), "risk "+pc1(mvSd)+", return "+pc1(mvMu));
+
+    var saved=blend-sdCur;
+    $("says").innerHTML = saved>.05
+      ? 'Holding both gives you <b>'+pc1(muP)+'</b> expected return for <b>'+pc1(sdCur)+'</b> of risk. Holding the same proportions of two assets that moved in lockstep would have cost you <b>'+pc1(blend)+'</b> of risk for the same return — diversification saved <b>'+pc1(saved)+'</b>.'
+      : 'At a correlation of '+Math.abs(r).toFixed(2)+' these two assets move almost as one, so mixing them buys you <b>no risk reduction</b>: the portfolio’s risk is simply the weighted average of the two.';
+
+    /* ---------- formula panel ---------- */
+    var vA=sA*sA/1e4, vB=sB*sB/1e4, vP=sdCur*sdCur/1e4;
+    $("formula").innerHTML =
+      '<div class="eq"><i>R̄</i><sub>p</sub> = <span class="n">'+f2(w)+'</span> × <span class="n">'+pc1(mA)+'</span> + <span class="n">'+f2(1-w)+'</span> × <span class="n">'+pc1(mB)+'</span> = <span class="res">'+f2(muP)+'%</span></div>'+
+      '<div class="eq">σ²<sub>p</sub> = <span class="n">'+f2(w)+'</span>² × <span class="n">'+f4(vA)+'</span> + 2 × <span class="n">'+f2(w)+'</span> × <span class="n">'+f2(1-w)+'</span> × (<span class="n">'+f4(cov)+'</span>) + <span class="n">'+f2(1-w)+'</span>² × <span class="n">'+f4(vB)+'</span> = <span class="res">'+f4(vP)+'</span></div>'+
+      '<div class="eq">σ<sub>p</sub> = √<span class="n">'+f4(vP)+'</span> = <span class="res">'+f2(sdCur)+'%</span></div>'+
+      '<p class="fnote">Covariance σ<sub>AB</sub> = ρ × σ<sub>A</sub> × σ<sub>B</sub>. Rounding the variance to four decimals before taking the square root gives 15.43% rather than 15.44%.</p>';
+  }
+
+  ["mA","sA","mB","sB","w","rho","nA","nB"].forEach(function(id){ $(id).addEventListener("input",draw); });
+  ROOT.querySelectorAll("[data-rho]").forEach(function(b){
+    b.addEventListener("click",function(){ $("rho").value=b.getAttribute("data-rho"); draw(); });
+  });
+  ROOT.querySelectorAll("[data-set]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var v=b.getAttribute("data-set").split(",");
+      $("mA").value=v[0]; $("sA").value=v[1]; $("mB").value=v[2]; $("sB").value=v[3]; $("rho").value=v[4]; $("w").value=v[5];
+      $("nA").value="Bond fund"; $("nB").value="Share fund"; draw();
+    });
+  });
+  $("lecture").addEventListener("click",function(){
+    $("nA").value="Supertech"; $("nB").value="Slowburn";
+    $("mA").value=17.5; $("sA").value=25.86; $("mB").value=5.5; $("sB").value=11.49;
+    $("rho").value=-0.164; $("w").value=60; draw();
+  });
+  draw();
+})();
+</script>
+<script>
+(function(){
+  "use strict";
+  var ROOT=document.getElementById("panel-3");
+  function $(id){ return document.getElementById("t3-"+id); }
+
+  var SEC=[
+    {n:"Carrefour", mu:7,  sd:20},
+    {n:"LVMH",      mu:14, sd:30},
+    {n:"Vinci",     mu:10, sd:22}
+  ];
+
+  function renderSecs(){
+    var h='<thead><tr><th style="text-align:left;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);padding:0 0 7px">Security</th>'+
+          '<th style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);padding:0 0 7px 6px;width:66px">Return</th>'+
+          '<th style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);padding:0 0 7px 6px;width:66px">Risk</th></tr></thead><tbody>';
+    SEC.forEach(function(s,i){
+      h+='<tr><td style="padding:3px 0"><input type="text" value="'+esc(s.n)+'" data-n="'+i+'" aria-label="Security '+(i+1)+' name"></td>'+
+         '<td style="padding:3px 0 3px 6px"><input type="number" step="0.5" value="'+s.mu+'" data-mu="'+i+'" aria-label="Expected return of security '+(i+1)+'"></td>'+
+         '<td style="padding:3px 0 3px 6px"><input type="number" step="0.5" min="1" value="'+s.sd+'" data-sd="'+i+'" aria-label="Standard deviation of security '+(i+1)+'"></td></tr>';
+    });
+    var t=$("secs"); t.innerHTML=h+'</tbody>';
+    t.querySelectorAll("input").forEach(function(inp){
+      inp.addEventListener("input",function(){
+        var i;
+        if((i=inp.getAttribute("data-n"))!==null){ SEC[+i].n=inp.value||("Security "+(+i+1)); }
+        if((i=inp.getAttribute("data-mu"))!==null){ var v=parseFloat(inp.value); if(!isNaN(v)) SEC[+i].mu=v; }
+        if((i=inp.getAttribute("data-sd"))!==null){ var u=parseFloat(inp.value); if(!isNaN(u)&&u>0) SEC[+i].sd=u; }
+        draw();
+      });
+    });
+  }
+
+  function build(rho){
+    var pts=[], st=0.0125, i,j,k;
+    var mu=SEC.map(function(s){return s.mu;}), sd=SEC.map(function(s){return s.sd;});
+    var C=[[0,0,0],[0,0,0],[0,0,0]];
+    for(i=0;i<3;i++) for(j=0;j<3;j++) C[i][j] = (i===j) ? sd[i]*sd[i] : rho*sd[i]*sd[j];
+    for(var a=0;a<=1.0001;a+=st){
+      for(var b=0;b<=1.0001-a;b+=st){
+        var w=[a,b,1-a-b];
+        if(w[2]<-1e-9) continue;
+        var m=0,v=0;
+        for(i=0;i<3;i++){ m+=w[i]*mu[i]; for(j=0;j<3;j++) v+=w[i]*w[j]*C[i][j]; }
+        pts.push({sd:Math.sqrt(Math.max(0,v)), mu:m, w:w});
+      }
+    }
+    return pts;
+  }
+
+  function draw(){
+    var rho=+$("rho").value, rf=+$("rf").value, useRf=$("useRf").checked;
+    $("rhoV").textContent=(rho<0?"−":"+")+Math.abs(rho).toFixed(2);
+    $("rhoHint").textContent = rho>.8?"Almost one security in three disguises — very little to diversify away."
+      : rho>.4?"Strongly linked. The region is narrow."
+      : rho>0?"Loosely linked — typical of shares in one market."
+      : "They offset each other, so the region swings far to the left.";
+    $("rfV").textContent=pc1(rf);
+    $("rf").disabled=!useRf;
+    $("rfBox").style.opacity=useRf?1:.45;
+
+    var pts=build(rho);
+    var mv=pts.reduce(function(p,q){ return q.sd<p.sd?q:p; }, pts[0]);
+    var xMax=pts.reduce(function(p,q){ return q.mu>p.mu?q:p; }, pts[0]);
+
+    /* efficient set = running maximum of return as risk rises, starting at MV */
+    var up=pts.filter(function(p){ return p.mu>=mv.mu-1e-9; }).sort(function(a,b){ return a.sd-b.sd; });
+    var raw=[], best=-1e9;
+    up.forEach(function(p){ if(p.mu>best+1e-9){ best=p.mu; raw.push(p); } });
+    /* keep the best point in each of ~90 risk buckets so the edge draws as a smooth curve */
+    var eff=[];
+    if(raw.length){
+      var s0=raw[0].sd, s1=raw[raw.length-1].sd, nb=90, bw=(s1-s0)/nb||1, bk={};
+      raw.forEach(function(p){
+        var b=Math.min(nb,Math.floor((p.sd-s0)/bw));
+        if(!bk[b] || p.mu>bk[b].mu) bk[b]=p;
+      });
+      Object.keys(bk).map(Number).sort(function(a,b){return a-b;}).forEach(function(b){ eff.push(bk[b]); });
+      if(eff[eff.length-1]!==raw[raw.length-1]) eff.push(raw[raw.length-1]);
+    }
+
+    /* tangency portfolio */
+    var tan=null;
+    if(useRf){
+      var bs=-1e9;
+      eff.forEach(function(p){ if(p.sd>1e-6){ var s=(p.mu-rf)/p.sd; if(s>bs){ bs=s; tan=p; } } });
+      if(bs<=0) tan=null;
+    }
+
+    /* an inefficient portfolio W and the efficient R directly above it */
+    var Rp=null,Wp=null;
+    if(eff.length>3){
+      var target=eff[Math.round(eff.length*0.45)].sd;
+      var near=pts.filter(function(p){ return Math.abs(p.sd-target)<Math.max(.25,target*.012); });
+      if(near.length>1){
+        Rp=near.reduce(function(a,b){ return b.mu>a.mu?b:a; }, near[0]);
+        Wp=near.reduce(function(a,b){ return b.mu<a.mu?b:a; }, near[0]);
+        if(Rp.mu-Wp.mu<0.8) { Rp=null; Wp=null; }
+      }
+    }
+
+    /* ---------- chart ---------- */
+    var W=800,H=470,L=66,R=118,T=30,B0=56;
+    var sdMax=0, muMin=1e9, muMax=-1e9;
+    pts.forEach(function(p){ if(p.sd>sdMax)sdMax=p.sd; if(p.mu<muMin)muMin=p.mu; if(p.mu>muMax)muMax=p.mu; });
+    sdMax*=1.1;
+    var loMu=Math.min(muMin, useRf?rf:muMin), hiMu=muMax;
+    var mp=Math.max(1,(hiMu-loMu)*.14); loMu-=mp; hiMu+=mp;
+    var X=function(v){ return L+v/sdMax*(W-L-R); };
+    var Y=function(v){ return T+(hiMu-v)/(hiMu-loMu)*(H-T-B0); };
+
+    var g=[], tkX=ticks(0,sdMax,6), tkY=ticks(loMu,hiMu,6);
+    g.push(gridX(tkX,X,T,H-B0)); g.push(gridY(tkY,Y,L,W-R));
+    g.push(labX(tkX,X,H-B0+20,tickFmt(tkX,"%")));
+    g.push(labY(tkY,Y,L-9,tickFmt(tkY,"%")));
+    g.push('<text class="axt" x="'+((L+W-R)/2)+'" y="'+(H-B0+41)+'" text-anchor="middle">Standard deviation of portfolio return →</text>');
+    g.push('<text class="axt" x="'+L+'" y="'+(T-11)+'">Expected return ↑</text>');
+
+    if($("showAll").checked){
+      /* the feasible set as a filled band: highest and lowest return in each risk bucket */
+      var s0=1e9,s1=-1e9;
+      pts.forEach(function(p){ if(p.sd<s0)s0=p.sd; if(p.sd>s1)s1=p.sd; });
+      var NB=140, bw=(s1-s0)/NB||1, hiB={}, loB={};
+      pts.forEach(function(p){
+        var b=Math.min(NB,Math.floor((p.sd-s0)/bw));
+        if(hiB[b]===undefined || p.mu>hiB[b]) hiB[b]=p.mu;
+        if(loB[b]===undefined || p.mu<loB[b]) loB[b]=p.mu;
+      });
+      var keys=Object.keys(hiB).map(Number).sort(function(a,b){return a-b;});
+      if(keys.length>1){
+        var upP=[], dnP=[];
+        keys.forEach(function(b){
+          var cx=X(s0+(b+0.5)*bw).toFixed(1);
+          upP.push(cx+","+Y(hiB[b]).toFixed(1));
+          dnP.unshift(cx+","+Y(loB[b]).toFixed(1));
+        });
+        g.push('<path d="M'+upP.join(" L")+' L'+dnP.join(" L")+' Z" fill="var(--tan)" opacity=".34"/>');
+      }
+      /* a sparser scatter on top, so the dots still read as individual portfolios */
+      var c=[];
+      for(var i=0;i<pts.length;i+=4) c.push('<circle cx="'+X(pts[i].sd).toFixed(1)+'" cy="'+Y(pts[i].mu).toFixed(1)+'" r="1.6"/>');
+      g.push('<g fill="var(--ink-3)" opacity=".30">'+c.join("")+'</g>');
+    }
+
+    if($("showEff").checked && eff.length>1){
+      g.push('<path d="M'+eff.map(function(p){ return X(p.sd).toFixed(1)+","+Y(p.mu).toFixed(1); }).join(" L")+
+             '" fill="none" stroke="var(--rust)" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>');
+    }
+
+    if(useRf && tan){
+      var far=sdMax*1.02;
+      g.push('<line x1="'+X(0)+'" y1="'+Y(rf)+'" x2="'+X(far)+'" y2="'+Y(rf+(tan.mu-rf)/tan.sd*far)+'" stroke="var(--teal)" stroke-width="2.4"/>');
+      g.push(dot(X(0),Y(rf),"var(--teal)",5));
+    }
+
+    var marks=[];
+    g.push(dot(X(mv.sd),Y(mv.mu),"var(--ink)",5.5));
+    marks.push({x:X(mv.sd), y:Y(mv.mu)+4, t:"MV", c:"var(--ink)", side:"left"});
+    g.push(dot(X(xMax.sd),Y(xMax.mu),"var(--ink)",5.5));
+    marks.push({x:X(xMax.sd), y:Y(xMax.mu)+4, t:"X", c:"var(--ink)", side:"right"});
+
+    if($("showRW").checked && $("showAll").checked && Rp && Wp){
+      g.push('<line x1="'+X(Rp.sd)+'" y1="'+Y(Rp.mu)+'" x2="'+X(Wp.sd)+'" y2="'+Y(Wp.mu)+'" stroke="var(--ink)" stroke-width="1.2" stroke-dasharray="3 3"/>');
+      g.push(dot(X(Rp.sd),Y(Rp.mu),"var(--rust)",5.5));
+      g.push(dot(X(Wp.sd),Y(Wp.mu),"var(--ink-3)",5));
+      marks.push({x:X(Rp.sd), y:Y(Rp.mu)+4, t:"R", c:"var(--rust)", side:"right"});
+      marks.push({x:X(Wp.sd), y:Y(Wp.mu)+4, t:"W", c:"var(--ink-3)", side:"right"});
+    }
+    if(useRf && tan){
+      g.push('<circle cx="'+X(tan.sd)+'" cy="'+Y(tan.mu)+'" r="10.5" fill="var(--teal)" opacity=".18"/>');
+      g.push(dot(X(tan.sd),Y(tan.mu),"var(--teal)",6.5));
+      marks.push({x:X(tan.sd), y:Y(tan.mu)-13, t:"A", c:"var(--teal)", side:"right"});
+      g.push(halo(X(0)+11, Y(rf)+4, "risk-free "+pc1(rf), "vlab", "var(--teal)", "start"));
+    }
+    declutter(marks,17,190).forEach(function(m){
+      var right = m.side==="right" && m.x < W-R-150;
+      g.push(halo(m.x+(right?12:-12), m.y, esc(m.t), "dlab", m.c, right?"start":"end"));
+    });
+
+    $("chart").innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Feasible set of portfolios with the efficient frontier highlighted">'+g.join("")+'</svg>';
+
+    /* ---------- tiles ---------- */
+    function mixOf(p){ return p.w.map(function(x,i){ return Math.round(x*100)+"% "+SEC[i].n; }).filter(function(s){ return s.indexOf("0% ")!==0; }).join(" · ") || "—"; }
+    var html =
+      tile("Portfolios you could build", pts.length.toLocaleString("en-US"), "every split of the three, in 1.25% steps")+
+      tile('<span class="swatch sw-ink"></span>MV — lowest risk of all', pc1(mv.sd), "returns "+pc1(mv.mu))+
+      tile('<span class="swatch sw-ink"></span>X — highest return of all', pc1(xMax.mu), "at a risk of "+pc1(xMax.sd));
+    html += useRf && tan
+      ? tile('<span class="swatch sw-teal"></span>A — the optimal risky portfolio', pc1(tan.mu)+" / "+pc1(tan.sd), mixOf(tan), "hero")
+      : tile("Efficient portfolios", raw.length.toLocaleString("en-US"), "the rest are beaten by one of these");
+    $("tiles").innerHTML=html;
+
+    var msg;
+    if(useRf && tan){
+      msg = 'With a risk-free rate of <b>'+pc1(rf)+'</b>, the best line you can draw from it touches the efficient set at <b>A</b> — '+mixOf(tan)+
+            '. Every investor should hold A as their risky portfolio and then choose how much to <b>lend or borrow</b> at the risk-free rate; that choice, not the mix inside A, is what sets their risk.';
+    } else if(Rp&&Wp && $("showRW").checked && $("showAll").checked){
+      msg = 'Portfolio <b>R</b> and portfolio <b>W</b> carry the same risk of about <b>'+pc1(Rp.sd)+'</b>, but R returns <b>'+pc1(Rp.mu)+'</b> against W’s <b>'+pc1(Wp.mu)+'</b>. Nobody should ever hold W — and the same argument rules out every point below the dark red edge.';
+    } else {
+      msg = 'The efficient set runs from <b>MV</b> at '+pc1(mv.sd)+' risk up to <b>X</b> at '+pc1(xMax.mu)+' return. Everything below it is beaten by a portfolio with the same risk and a higher return.';
+    }
+    $("says").innerHTML=msg;
+  }
+
+  ["rho","rf"].forEach(function(id){ $(id).addEventListener("input",draw); });
+  ["useRf","showAll","showRW","showEff"].forEach(function(id){ $(id).addEventListener("change",draw); });
+  renderSecs(); draw();
+})();
+</script>
+<script>
+(function(){
+  "use strict";
+  var ROOT=document.getElementById("panel-4");
+  function $(id){ return document.getElementById("t4-"+id); }
+
+  var W=560,H=372,L=54,R=74,T=28,B0=54;
+
+  function frame(xs,ys,X,Y,xt,yt,xlab,ylab){
+    var g=[];
+    g.push(gridX(xs,X,T,H-B0)); g.push(gridY(ys,Y,L,W-R));
+    g.push(labX(xs,X,H-B0+20,xt)); g.push(labY(ys,Y,L-8,yt));
+    g.push('<text class="axt" x="'+((L+W-R)/2)+'" y="'+(H-B0+41)+'" text-anchor="middle">'+xlab+'</text>');
+    g.push('<text class="axt" x="'+L+'" y="'+(T-10)+'">'+ylab+'</text>');
+    return g;
+  }
+  function place(g,marks){
+    declutter(marks,17,150).forEach(function(m){
+      var right = m.x < W-R-96;
+      g.push(halo(m.x+(right?11:-11), m.y, m.t, "dlab", m.c, right?"start":"end"));
+    });
+  }
+
+  function draw(){
+    var rf=+$("rf").value, rm=+$("rm").value, sm=+$("sm").value;
+    var w=+$("w").value/100, beta=+$("beta").value, off=+$("off").value;
+    var prem=rm-rf;
+
+    $("rfV").textContent=pc1(rf); $("rmV").textContent=pc1(rm); $("smV").textContent=pc1(sm);
+    $("wV").textContent=Math.round(w*100)+"%";
+    $("betaV").textContent=beta.toFixed(2); $("offV").textContent=pc1(off);
+    $("prem").textContent="Market risk premium = "+pc1(prem);
+    $("wHint").textContent = w<1 ? "lending "+Math.round((1-w)*100)+"% at the risk-free rate"
+                          : w>1 ? "borrowing "+Math.round((w-1)*100)+"% to invest more"
+                          : "all of your money in the market portfolio";
+    $("betaHint").textContent = beta<.2?"barely moves with the market"
+      : beta<.9?"moves less than the market" : beta<1.1?"moves with the market" : "amplifies the market";
+
+    /* ---------------- CML ---------------- */
+    var pR=rf+w*prem, pS=w*sm;
+    (function(){
+      var sdMax=Math.max(sm*1.85, pS*1.1, 1);
+      var rTop=rf+sdMax/Math.max(.01,sm)*prem;
+      var loMu=Math.min(rf,0,pR)-Math.max(1,Math.abs(prem)*.2), hiMu=Math.max(rTop,pR,rm)*1.05;
+      var X=function(v){ return L+v/sdMax*(W-L-R); };
+      var Y=function(v){ return T+(hiMu-v)/(hiMu-loMu)*(H-T-B0); };
+      var xs=ticks(0,sdMax,5), ys=ticks(loMu,hiMu,5);
+      var g=frame(xs,ys,X,Y,tickFmt(xs,"%"),tickFmt(ys,"%"),
+                  "Total risk — standard deviation →","Expected return ↑");
+      g.push('<rect x="'+X(sm)+'" y="'+T+'" width="'+(X(sdMax)-X(sm))+'" height="'+(H-T-B0)+'" fill="var(--rust)" opacity=".055"/>');
+      g.push('<text class="axt" x="'+((L+X(sm))/2)+'" y="'+(H-B0-8)+'" text-anchor="middle">lending</text>');
+      g.push('<text class="axt" x="'+((X(sm)+W-R)/2)+'" y="'+(H-B0-8)+'" text-anchor="middle">borrowing</text>');
+      g.push('<line x1="'+X(0)+'" y1="'+Y(rf)+'" x2="'+X(sdMax)+'" y2="'+Y(rTop)+'" stroke="var(--teal)" stroke-width="2.6"/>');
+      g.push('<line x1="'+X(sm)+'" y1="'+Y(rm)+'" x2="'+X(sm)+'" y2="'+(H-B0)+'" stroke="var(--ink-3)" stroke-width="1" stroke-dasharray="3 3"/>');
+      g.push(dot(X(0),Y(rf),"var(--teal)",5));
+      g.push(dot(X(sm),Y(rm),"var(--ink)",5.5));
+      g.push('<circle cx="'+X(pS)+'" cy="'+Y(pR)+'" r="10.5" fill="var(--rust)" opacity=".18"/>');
+      g.push(dot(X(pS),Y(pR),"var(--rust)",6.5));
+      place(g,[
+        {x:X(0),  y:Y(rf)+4,  t:"risk-free", c:"var(--teal)"},
+        {x:X(sm), y:Y(rm)+4,  t:"M", c:"var(--ink)"},
+        {x:X(pS), y:Y(pR)-13, t:"you", c:"var(--rust)"}
+      ]);
+      $("cml").innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Capital market line from the risk-free rate through the market portfolio">'+g.join("")+'</svg>';
+    })();
+
+    $("cmlTiles").innerHTML =
+      tile("Your expected return", pc1(pR), "", "hero")+
+      tile("Your total risk", pc1(pS), "standard deviation", "hero")+
+      tile("In the market portfolio", Math.round(w*100)+"%", $("wHint").textContent)+
+      tile("Reward per unit of risk", sm>0?f2(prem/sm):"—", "the slope — the same at every point on the line");
+
+    $("cmlSays").innerHTML = Math.abs(w-1)<.001
+      ? 'You hold the market portfolio and nothing else: <b>'+pc1(rm)+'</b> expected return for <b>'+pc1(sm)+'</b> of risk.'
+      : w<1
+        ? 'Lending <b>'+Math.round((1-w)*100)+'%</b> of your money at the risk-free rate pulls both numbers down in the same proportion — <b>'+pc1(pR)+'</b> return, <b>'+pc1(pS)+'</b> risk. Safety is bought at a fixed exchange rate.'
+        : 'Borrowing <b>'+Math.round((w-1)*100)+'%</b> and putting it into the market lifts expected return to <b>'+pc1(pR)+'</b> — and risk to <b>'+pc1(pS)+'</b>, in exactly the same proportion.';
+
+    /* ---------------- SML ---------------- */
+    var req=rf+beta*prem, gap=off-req;
+    (function(){
+      var bMax=3.1;
+      var vals=[rf, rf+bMax*prem, off, rm, 0];
+      var loMu=Math.min.apply(null,vals), hiMu=Math.max.apply(null,vals);
+      var mp=Math.max(1,(hiMu-loMu)*.1); loMu-=mp; hiMu+=mp;
+      var X=function(v){ return L+v/bMax*(W-L-R); };
+      var Y=function(v){ return T+(hiMu-v)/(hiMu-loMu)*(H-T-B0); };
+      var xs=[0,1,2,3], ys=ticks(loMu,hiMu,5);
+      var g=frame(xs,ys,X,Y,function(v){return v.toFixed(0);},tickFmt(ys,"%"),
+                  "Beta — how much it moves with the market →","Expected return ↑");
+      g.push('<line x1="'+X(0)+'" y1="'+Y(rf)+'" x2="'+X(bMax)+'" y2="'+Y(rf+bMax*prem)+'" stroke="var(--rust)" stroke-width="2.6"/>');
+      g.push('<line x1="'+X(1)+'" y1="'+Y(rm)+'" x2="'+X(1)+'" y2="'+(H-B0)+'" stroke="var(--ink-3)" stroke-width="1" stroke-dasharray="3 3"/>');
+      g.push(dot(X(0),Y(rf),"var(--rust)",5));
+      g.push(dot(X(1),Y(rm),"var(--ink)",5.5));
+      if(Math.abs(gap)>.05){
+        g.push('<line x1="'+X(beta)+'" y1="'+Y(req)+'" x2="'+X(beta)+'" y2="'+Y(off)+'" stroke="var(--ink)" stroke-width="1.3" stroke-dasharray="3 3"/>');
+        g.push('<circle cx="'+X(beta)+'" cy="'+Y(req)+'" r="4.2" fill="var(--surface)" stroke="var(--rust)" stroke-width="1.8"/>');
+      }
+      g.push('<circle cx="'+X(beta)+'" cy="'+Y(off)+'" r="10.5" fill="var(--teal)" opacity=".18"/>');
+      g.push(dot(X(beta),Y(off),"var(--teal)",6.5));
+      place(g,[
+        {x:X(0), y:Y(rf)+4,  t:"risk-free", c:"var(--rust)"},
+        {x:X(1), y:Y(rm)+4,  t:"the market, β = 1", c:"var(--ink)"},
+        {x:X(beta), y:Y(off)-13, t:"this security", c:"var(--teal)"}
+      ]);
+      $("sml").innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Security market line of expected return against beta">'+g.join("")+'</svg>';
+    })();
+
+    var verdict = Math.abs(gap)<.05 ? "Fairly priced" : gap>0 ? "Underpriced" : "Overpriced";
+    $("smlTiles").innerHTML =
+      tile("Return it should offer", pc1(req), pc1(rf)+" + "+beta.toFixed(2)+" × "+pc1(prem), "hero")+
+      tile("Return it does offer", pc1(off), "", "hero")+
+      tile("Difference", (gap>=0?"+":"−")+pc1(Math.abs(gap)), Math.abs(gap)<.05?"it sits on the line":gap>0?"above the line":"below the line")+
+      tile("Verdict", verdict, Math.abs(gap)<.05?"no trade to make":gap>0?"a bargain — investors buy":"too little reward — investors sell");
+
+    $("smlSays").innerHTML = Math.abs(gap)<.05
+      ? 'With a beta of <b>'+beta.toFixed(2)+'</b> this security should earn <b>'+pc1(rf)+' + '+beta.toFixed(2)+' × '+pc1(prem)+' = '+pc1(req)+'</b>, and that is what it offers. It sits on the line — where equilibrium puts every security.'
+      : gap>0
+        ? 'It offers <b>'+pc1(off)+'</b> when its beta only justifies <b>'+pc1(req)+'</b>. Investors buy it, the price rises, and the return it offers falls back onto the line.'
+        : 'It offers only <b>'+pc1(off)+'</b> when its beta demands <b>'+pc1(req)+'</b>. Investors sell it, the price falls, and the return it offers rises back onto the line.';
+  }
+
+  ["rf","rm","sm","w","beta","off"].forEach(function(id){ $(id).addEventListener("input",draw); });
+  ROOT.querySelectorAll("[data-w]").forEach(function(b){
+    b.addEventListener("click",function(){ $("w").value=b.getAttribute("data-w"); draw(); });
+  });
+  function setOff(delta){
+    var rf=+$("rf").value, rm=+$("rm").value, b=+$("beta").value;
+    var v=rf+b*(rm-rf)+delta;
+    $("off").value=Math.min(50,Math.max(0,Math.round(v*2)/2)); draw();
+  }
+  $("fair").addEventListener("click",function(){ setOff(0); });
+  $("under").addEventListener("click",function(){ setOff(6); });
+  $("over").addEventListener("click",function(){ setOff(-6); });
+  draw();
+})();
+</script>
+<script>
+(function(){
+  var tabs=[].slice.call(document.querySelectorAll('.tabs button'));
+  function show(i){
+    tabs.forEach(function(b,j){
+      b.setAttribute("aria-selected", j===i?"true":"false");
+      document.getElementById(b.getAttribute("aria-controls")).hidden = j!==i;
+    });
+    if(history.replaceState) history.replaceState(null,"","#tool"+(i+1));
+  }
+  tabs.forEach(function(b,i){
+    b.addEventListener("click",function(){ show(i); });
+    b.addEventListener("keydown",function(e){
+      var d = e.key==="ArrowRight"?1 : e.key==="ArrowLeft"?-1 : 0;
+      if(!d) return;
+      e.preventDefault();
+      var n=(i+d+tabs.length)%tabs.length;
+      tabs[n].focus(); show(n);
+    });
+  });
+  var m=/^#tool([1-4])$/.exec(location.hash||"");
+  show(m?(+m[1]-1):0);
+})();
+</script>
+</body>
+</html>
